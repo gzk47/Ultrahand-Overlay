@@ -71,7 +71,7 @@ jobs:
           make -j$(nproc) install
 
       - name: Checkout latest code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: ppkantorski/Ultrahand-Overlay
           ref: main
@@ -168,8 +168,7 @@ jobs:
           cat source/main.cpp
           echo "::endgroup::"
 
-          sed -i 's/nacp.lang\[0\].name/nacp.lang_data.lang[0].name/g' source/utils.hpp
-          sed -i 's/sizeof(nacp.lang\[0\].name)/sizeof(nacp.lang_data.lang[0].name)/g' source/utils.hpp
+          sed -i 's/BtmConnectedDeviceV13/BtmDeviceCondition/g' source/utils.hpp
           echo "::group::=== Show modified source/utils.hpp (Click to expand) ==="
           cat source/utils.hpp
           echo "::endgroup::"
@@ -203,6 +202,7 @@ jobs:
           generateReleaseNotes: true
           allowUpdates: true
           removeArtifacts: true
+          makeLatest: true
           artifacts: |
             ovlmenu.ovl
             sdout.zip
