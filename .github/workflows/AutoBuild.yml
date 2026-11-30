@@ -66,7 +66,7 @@ jobs:
       - name: Add safe.directory Update libnx
         run: |
           git config --global --add safe.directory "*"
-          git clone --recurse-submodules https://github.com/switchbrew/libnx.git
+          git clone --recurse-submodules https://github.com/gzk47/libnx.git
           cd libnx
           make -j$(nproc) install
 
@@ -158,14 +158,13 @@ jobs:
           sed -i '/static std::atomic<bool> lastRunningInterpreter{false};/r functions.txt' source/main.cpp
           sed -i '/#include <set>/a #include <filesystem>' source/main.cpp
           sed -i '/int main(int argc, char\* argv\[\])/a \    switchTencentVerToGlobalVer();' source/main.cpp
-          sed -i '/^APP_VERSION[[:space:]]*:=/a APP_VERSION\t:= v$(APP_VERSION)-$(shell git rev-parse --short=7 HEAD)' Makefile
-
-          echo "::group::=== Show modified Makefile (Click to expand) ==="
-          cat Makefile
-          echo "::endgroup::"
-
           echo "::group::=== Show modified source/main.cpp (Click to expand) ==="
           cat source/main.cpp
+          echo "::endgroup::"
+
+          sed -i '/^APP_VERSION[[:space:]]*:=/a APP_VERSION\t:= v$(APP_VERSION)-$(shell git rev-parse --short=7 HEAD)' Makefile
+          echo "::group::=== Show modified Makefile (Click to expand) ==="
+          cat Makefile
           echo "::endgroup::"
 
           sed -i 's/BtmConnectedDeviceV13/BtmDeviceCondition/g' source/utils.hpp
