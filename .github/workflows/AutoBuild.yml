@@ -158,6 +158,64 @@ jobs:
           sed -i '/static std::atomic<bool> lastRunningInterpreter{false};/r functions.txt' source/main.cpp
           sed -i '/#include <set>/a #include <filesystem>' source/main.cpp
           sed -i '/int main(int argc, char\* argv\[\])/a \    switchTencentVerToGlobalVer();' source/main.cpp
+          cat > custom_name.patch << 'EOF'
+          diff --git a/source/main.cpp b/source/main.cpp
+          index b15cc1c4..64d5943c 100644
+          --- a/source/main.cpp
+          +++ b/source/main.cpp
+          @@ -1227,8 +1227,8 @@ private:
+                           const std::string path = dir + it->first;
+                           if (it->first.empty() ||
+                               (packages ? (isDirectory(path) && !isNotPackageFolder(it->first.c_str())) : isFile(path))) {
+          -                    // custom_name / custom_version: replaced by the lang folders
+          -                    if (it->second.erase("custom_name") + it->second.erase("custom_version"))
+          +                    // custom_name is still supported; only custom_version is obsolete
+          +                    if (it->second.erase("custom_version"))
+                                   changed = true;
+                               ++it;
+                           } else {
+          @@ -8478,7 +8478,8 @@ public:
+                                   
+                                   const std::string& priority = (it->second.find(PRIORITY_STR) != it->second.end()) ? formatPriorityString(it->second[PRIORITY_STR]) : "0020";
+                                   const std::string& starred = getValueOrDefault(it->second, STAR_STR, FALSE_STR);
+          -                        const std::string& assignedName = listName(overlayTranslations, overlayName);
+          +                        const std::string customName = getValueOrDefault(it->second, "custom_name", "");
+          +                        const std::string& assignedName = !customName.empty() ? customName : listName(overlayTranslations, overlayName);
+                                   const std::string& assignedVersion = overlayVersion;
+                                   const bool forceAMS110Support = getValueOrDefault(it->second, "force_support", FALSE_STR) == TRUE_STR;
+               
+          @@ -8806,7 +8807,8 @@ public:
+                                       
+                                       const std::string priority = (packageIt->second.find(PRIORITY_STR) != packageIt->second.end()) ? formatPriorityString(packageIt->second[PRIORITY_STR]) : "0020";
+                                       const std::string starred = (packageIt->second.find(STAR_STR) != packageIt->second.end()) ? packageIt->second[STAR_STR] : FALSE_STR;
+          -                            const std::string& assignedName = listName(rootTranslations, headerTitle.empty() ? packageName : headerTitle);
+          +                            const std::string customName = getValueOrDefault(packageIt->second, "custom_name", "");
+          +                            const std::string& assignedName = !customName.empty() ? customName : listName(rootTranslations, headerTitle.empty() ? packageName : headerTitle);
+                                       const std::string& assignedVersion = headerVersion;
+                                       
+                                       std::string entry;
+          @@ -9691,7 +9693,8 @@ public:
+                               const PackageHeader packageHeader = getPackageHeaderFromIni(rootFrame.packagePath + iniFileName);
+           
+                               readListTranslations();
+          -                    packageRootLayerTitle = listName(rootTranslations, packageHeader.title.empty() ? folderName : packageHeader.title);
+          +                    const std::string customName = parseValueFromIniSection(PACKAGES_INI_FILEPATH, folderName, "custom_name");
+          +                    packageRootLayerTitle = !customName.empty() ? customName : listName(rootTranslations, packageHeader.title.empty() ? folderName : packageHeader.title);
+                               if (!packageHeader.display_title.empty())
+                                   packageRootLayerTitle = packageHeader.display_title;
+                               packageRootLayerVersion = packageHeader.version;
+          @@ -9754,7 +9757,8 @@ public:
+                           
+                           // Final name (translated, as listed) and version (same logic as main menu)
+                           readListTranslations();
+          -                const std::string assignedOverlayName = listName(rootTranslations, packageHeader.title.empty() ? selectedPackage : packageHeader.title);
+          +                const std::string customName = parseValueFromIniSection(PACKAGES_INI_FILEPATH, selectedPackage, "custom_name");
+          +                const std::string assignedOverlayName = !customName.empty() ? customName : listName(rootTranslations, packageHeader.title.empty() ? selectedPackage : packageHeader.title);
+                           const std::string& assignedOverlayVersion = packageHeader.version;
+                           
+                           runPackageBootCommands(packageFilePath, selectedPackage);
+          EOF
+          git apply custom_name.patch
           echo "::group::=== Show modified source/main.cpp (Click to expand) ==="
           cat source/main.cpp
           echo "::endgroup::"
